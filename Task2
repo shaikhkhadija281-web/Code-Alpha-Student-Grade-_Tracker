@@ -1,0 +1,215 @@
+import java.util.*;
+
+// Stock Class
+class Stock {
+    private String symbol;
+    private String companyName;
+    private double price;
+
+    public Stock(String symbol, String companyName, double price) {
+        this.symbol = symbol;
+        this.companyName = companyName;
+        this.price = price;
+    }
+
+    public String getSymbol() {
+        return symbol;
+    }
+
+    public String getCompanyName() {
+        return companyName;
+    }
+
+    public double getPrice() {
+        return price;
+    }
+
+    public void setPrice(double price) {
+        this.price = price;
+    }
+}
+
+// Transaction Class
+class Transaction {
+    private String type;
+    private String symbol;
+    private int quantity;
+    private double price;
+
+    public Transaction(String type, String symbol, int quantity, double price) {
+        this.type = type;
+        this.symbol = symbol;
+        this.quantity = quantity;
+        this.price = price;
+    }
+
+    public void display() {
+        System.out.println(type + " | " + symbol + " | Qty: "
+                + quantity + " | Price: ₹" + price);
+    }
+}
+
+// User Class
+class User {
+    private String name;
+    private double balance;
+    private HashMap<String, Integer> portfolio = new HashMap<>();
+    private ArrayList<Transaction> history = new ArrayList<>();
+
+    public User(String name, double balance) {
+        this.name = name;
+        this.balance = balance;
+    }
+
+    public void buyStock(Stock stock, int qty) {
+        double cost = stock.getPrice() * qty;
+
+        if (cost <= balance) {
+            balance -= cost;
+            portfolio.put(stock.getSymbol(),
+                    portfolio.getOrDefault(stock.getSymbol(), 0) + qty);
+
+            history.add(new Transaction("BUY",
+                    stock.getSymbol(), qty, stock.getPrice()));
+
+            System.out.println("Stock Purchased Successfully!");
+        } else {
+            System.out.println("Insufficient Balance.");
+        }
+    }
+
+    public void sellStock(Stock stock, int qty) {
+
+        int owned = portfolio.getOrDefault(stock.getSymbol(), 0);
+
+        if (owned >= qty) {
+            portfolio.put(stock.getSymbol(), owned - qty);
+            balance += stock.getPrice() * qty;
+
+            history.add(new Transaction("SELL",
+                    stock.getSymbol(), qty, stock.getPrice()));
+
+            System.out.println("Stock Sold Successfully!");
+        } else {
+            System.out.println("Not enough shares.");
+        }
+    }
+
+    public void showPortfolio(Map<String, Stock> market) {
+
+        System.out.println("\n------ Portfolio ------");
+
+        double total = balance;
+
+        for (String symbol : portfolio.keySet()) {
+            int qty = portfolio.get(symbol);
+
+            if (qty > 0) {
+                Stock stock = market.get(symbol);
+                double value = qty * stock.getPrice();
+
+                System.out.println(symbol +
+                        " | Qty: " + qty +
+                        " | Value: ₹" + value);
+
+                total += value;
+            }
+        }
+
+        System.out.println("Cash Balance: ₹" + balance);
+        System.out.println("Total Portfolio Value: ₹" + total);
+    }
+
+    public void showTransactions() {
+        System.out.println("\nTransaction History");
+        for (Transaction t : history) {
+            t.display();
+        }
+    }
+}
+
+// Main Class
+public class StockTradingSystem {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        HashMap<String, Stock> market = new HashMap<>();
+
+        market.put("TCS", new Stock("TCS", "Tata Consultancy", 3500));
+        market.put("INFY", new Stock("INFY", "Infosys", 1500));
+        market.put("RELIANCE", new Stock("RELIANCE", "Reliance", 2800));
+
+        User user = new User("Saad", 100000);
+
+        while (true) {
+
+            System.out.println("\n===== STOCK MARKET =====");
+            System.out.println("1. Market Data");
+            System.out.println("2. Buy Stock");
+            System.out.println("3. Sell Stock");
+            System.out.println("4. Portfolio");
+            System.out.println("5. Transaction History");
+            System.out.println("6. Exit");
+
+            System.out.print("Enter Choice: ");
+            int ch = sc.nextInt();
+
+            switch (ch) {
+
+                case 1:
+                    System.out.println("\nMarket Data");
+                    for (Stock s : market.values()) {
+                        System.out.println(s.getSymbol()
+                                + " - "
+                                + s.getCompanyName()
+                                + " - ₹"
+                                + s.getPrice());
+                    }
+                    break;
+
+                case 2:
+                    System.out.print("Enter Stock Symbol: ");
+                    String buy = sc.next().toUpperCase();
+
+                    if (market.containsKey(buy)) {
+                        System.out.print("Quantity: ");
+                        int q = sc.nextInt();
+                        user.buyStock(market.get(buy), q);
+                    } else {
+                        System.out.println("Invalid Stock.");
+                    }
+                    break;
+
+                case 3:
+                    System.out.print("Enter Stock Symbol: ");
+                    String sell = sc.next().toUpperCase();
+
+                    if (market.containsKey(sell)) {
+                        System.out.print("Quantity: ");
+                        int q = sc.nextInt();
+                        user.sellStock(market.get(sell), q);
+                    } else {
+                        System.out.println("Invalid Stock.");
+                    }
+                    break;
+
+                case 4:
+                    user.showPortfolio(market);
+                    break;
+
+                case 5:
+                    user.showTransactions();
+                    break;
+
+                case 6:
+                    System.out.println("Thank You!");
+                    System.exit(0);
+
+                default:
+                    System.out.println("Invalid Choice");
+            }
+        }
+    }
+}
